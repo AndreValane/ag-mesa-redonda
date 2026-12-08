@@ -3,6 +3,7 @@
 **Disciplina:** TPA — Técnicas de Programação Avançadas  
 **Autores:** André Mendonça Valane; Marcos Lopes Ribeiro  
 **Data:** dezembro de 2026  
+**Site publicado:** <https://andrevalane.github.io/ag-mesa-redonda/>  
 **Artefato principal:** `index.html` — página interativa e offline que apresenta o problema, o algoritmo e a simulação passo a passo. A versão de arquivo único `TPA_AG_Mesa_Redonda.html` reúne HTML, CSS e JavaScript em um só documento.
 
 ## 1. Resumo e objetivo
@@ -182,6 +183,8 @@ node ferramentas/empacotar.js
 ```
 
 O comando lê `index.html`, embute `css/estilo.css` e os quatro scripts e grava `TPA_AG_Mesa_Redonda.html` na raiz. O arquivo resultante contém CSS e JavaScript embutidos, continua funcionando offline e não depende da pasta original. Se o código-fonte for alterado, a versão única deve ser regenerada.
+
+A página também está publicada no GitHub Pages em <https://andrevalane.github.io/ag-mesa-redonda/>, servida diretamente da branch `main` do repositório <https://github.com/AndreValane/ag-mesa-redonda>.
 
 ## 8. Resultados
 
