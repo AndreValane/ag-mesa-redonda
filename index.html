@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Trabalho de TPA: um algoritmo genético organiza oito convidados em uma mesa redonda maximizando a afinidade entre vizinhos. Simulação didática, passo a passo, com canvas.">
+  <title>AG · Mesa Redonda — TPA</title>
+  <link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+  <a class="pular" href="#simulacao">Pular para a simulação</a>
+
+  <noscript>
+    <div class="sem-js limitador" role="status">
+      <strong>JavaScript está desativado.</strong>
+      A página continua legível, mas a simulação, os exemplos dinâmicos e os gráficos
+      precisam de JavaScript para funcionar. Ative-o e recarregue a página.
+    </div>
+  </noscript>
+
+  <header class="cabecalho" id="topo">
+    <div class="limitador cabecalho__grade">
+      <div class="cabecalho__conteudo">
+        <p class="sobretitulo sobretitulo--claro">TPA · Algoritmos Genéticos</p>
+        <h1>Uma mesa redonda,<br> <em>oito convidados</em><br> e um algoritmo genético.</h1>
+        <p class="cabecalho__tema">
+          <strong>Organização de convidados em uma mesa redonda:</strong>
+          afinidades viram genes, a mesa vira um cromossomo e a evolução procura
+          um arranjo em que todos tenham bons vizinhos. Acompanhe cada operador
+          genético em ação — sem instalar nada.
+        </p>
+
+        <dl class="ficha">
+          <div class="ficha__item">
+            <dt>Disciplina</dt>
+            <dd>TPA — Técnicas de Programação Avançadas</dd>
+          </div>
+          <div class="ficha__item">
+            <dt>Autores</dt>
+            <dd>André Mendonça Valane<br>Marcos Lopes Ribeiro</dd>
+          </div>
+        </dl>
+
+        <a class="link-referencia" href="https://ravarmes.github.io/tpa/ag_caixeiroviajante_6cidades.html" target="_blank" rel="noopener noreferrer">
+          Ver projeto de referência
+          <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="cabecalho__ornamento" aria-hidden="true">
+        <svg class="mesa-ornamento" viewBox="0 0 260 260" fill="none" focusable="false">
+          <circle cx="130" cy="130" r="76" stroke="currentColor" stroke-opacity=".38" stroke-width="1.5"/>
+          <circle cx="130" cy="130" r="101" stroke="currentColor" stroke-opacity=".14" stroke-width="1"/>
+          <circle cx="130" cy="130" r="43" stroke="#d9b86c" stroke-opacity=".55" stroke-width="1" stroke-dasharray="3 7"/>
+          <path d="M130 54 183.7 76.3 206 130 183.7 183.7 130 206 76.3 183.7 54 130 76.3 76.3Z" stroke="#d9b86c" stroke-opacity=".35" stroke-width="1"/>
+          <g fill="#d9b86c">
+            <circle cx="206" cy="130" r="5"/>
+            <circle cx="183.7" cy="183.7" r="5"/>
+            <circle cx="130" cy="206" r="5"/>
+            <circle cx="76.3" cy="183.7" r="5"/>
+            <circle cx="54" cy="130" r="5"/>
+            <circle cx="76.3" cy="76.3" r="5"/>
+            <circle cx="130" cy="54" r="5"/>
+            <circle cx="183.7" cy="76.3" r="5"/>
+          </g>
+          <circle cx="130" cy="130" r="24" fill="#f7f0e1" fill-opacity=".08"/>
+          <path d="M118 132c0-7 5-12 12-12s12 5 12 12" stroke="currentColor" stroke-opacity=".5" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="faixa-resumo" aria-labelledby="tituloResumo">
+      <div class="limitador">
+        <h2 class="so-leitor" id="tituloResumo">Resumo da simulação</h2>
+
+        <div class="resumo">
+          <article class="resumo__cartao">
+            <p class="resumo__rotulo">Melhor afinidade</p>
+            <p class="resumo__valor" id="heroMelhor">—</p>
+            <p class="resumo__nota">soma dos vizinhos</p>
+          </article>
+          <article class="resumo__cartao">
+            <p class="resumo__rotulo">Geração atual</p>
+            <p class="resumo__valor" id="heroGeracao">—</p>
+            <p class="resumo__nota">no ciclo evolutivo</p>
+          </article>
+          <article class="resumo__cartao">
+            <p class="resumo__rotulo">Ótimo global</p>
+            <p class="resumo__valor" id="heroOtimo">33</p>
+            <p class="resumo__nota">referência da força bruta</p>
+          </article>
+          <article class="resumo__cartao">
+            <p class="resumo__rotulo">População</p>
+            <p class="resumo__valor" id="heroPopulacao">—</p>
+            <p class="resumo__nota">indivíduos por geração</p>
+          </article>
+        </div>
+
+        <div class="status" role="status">
+          <span class="status__farol" aria-hidden="true"></span>
+          <p id="heroStatus">Tudo pronto: avance etapa por etapa ou use o modo automático.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="secao" id="simulacao" aria-labelledby="tituloSimulacao">
+      <div class="limitador">
+        <header class="secao__cabecalho">
+          <p class="sobretitulo">Bancada de experimentos</p>
+          <h2 id="tituloSimulacao">Veja cada etapa acontecer</h2>
+          <p class="secao__intro">
+            Comece pelo cromossomo, gere a primeira população e avance até o
+            resultado. Em cada parada, a mesa, a narrativa e os números se
+            atualizam juntos.
+          </p>
+        </header>
+
+        <div class="trilha-caixa">
+          <ol class="trilha" aria-label="Etapas do algoritmo genético">
+            <li class="trilha__item">
+              <button type="button" class="passo passo--ativo" data-etapa="cromossomo" aria-current="step">
+                <span class="passo__numero">1</span>
+                <span class="passo__rotulo">Cromossomo</span>
+              </button>
+            </li>
+            <li class="trilha__item">
+              <button type="button" class="passo" data-etapa="populacao">
+                <span class="passo__numero">2</span>
+                <span class="passo__rotulo">População</span>
+              </button>
+            </li>
+            <li class="trilha__item">
+              <button type="button" class="passo" data-etapa="fitness">
+                <span class="passo__numero">3</span>
+                <span class="passo__rotulo">Fitness</span>
+              </button>
+            </li>
+            <li class="trilha__item">
+              <button type="button" class="passo" data-etapa="selecao">
+                <span class="passo__numero">4</span>
+                <span class="passo__rotulo">Seleção</span>
+              </button>
+            </li>
+            <li class="trilha__item">
+              <button type="button" class="passo" data-etapa="cruzamento">
+                <span class="passo__numero">5</span>
+                <span class="passo__rotulo">Cruzamento</span>
+              </button>
+            </li>
+            <li class="trilha__item">
+              <button type="button" class="passo" data-etapa="mutacao">
+                <span class="passo__numero">6</span>
+                <span class="passo__rotulo">Mutação</span>
+              </button>
+            </li>
+            <li class="trilha__item">
+              <button type="button" class="passo" data-etapa="substituicao">
+                <span class="passo__numero">7</span>
+                <span class="passo__rotulo">Substituição</span>
+              </button>
+            </li>
+            <li class="trilha__item">
+              <button type="button" class="passo" data-etapa="resultado">
+                <span class="passo__numero">8</span>
+                <span class="passo__rotulo">Resultado</span>
+              </button>
+            </li>
+          </ol>
+
+          <div class="comando">
+            <div class="comando__botoes">
+              <button id="btnAvancar" class="botao botao--primario" type="button">
+                <span class="botao__texto">Próxima etapa</span>
+                <span class="botao__icone" aria-hidden="true">→</span>
+              </button>
+              <button id="btnAuto" class="botao botao--dourado" type="button" aria-pressed="false">
+                <span class="botao__texto">Executar automático</span>
+                <span class="botao__icone" aria-hidden="true">▶</span>
+              </button>
+              <button id="btnReiniciar" class="botao botao--fantasma" type="button">
+                <span class="botao__texto">Reiniciar</span>
+                <span class="botao__icone" aria-hidden="true">↺</span>
+              </button>
+            </div>
+
+            <details class="ajustes" open>
+              <summary class="ajustes__resumo">
+                <span>Ajustar simulação</span>
+                <span class="ajustes__dica">mudanças reiniciam a execução</span>
+              </summary>
+
+              <fieldset class="ajustes__grupo">
+                <legend class="so-leitor">Configurações do algoritmo genético</legend>
+
+                <div class="campo">
+                  <label for="cfgPopulacao">População</label>
+                  <input type="number" id="cfgPopulacao" name="populacao" min="6" max="16" step="2" value="10" inputmode="numeric">
+                  <span class="campo__dica">6 a 16, de 2 em 2</span>
+                </div>
+
+                <div class="campo">
+                  <div class="campo__topo">
+                    <label for="cfgMutacao">Mutação</label>
+                    <output id="cfgMutacaoValor" for="cfgMutacao">15%</output>
+                  </div>
+                  <input type="range" id="cfgMutacao" name="mutacao" min="0" max="50" step="1" value="15">
+                  <span class="campo__dica">chance por filho</span>
+                </div>
+
+                <div class="campo">
+                  <label for="cfgGeracoes">Gerações</label>
+                  <input type="number" id="cfgGeracoes" name="geracoes" min="1" max="100" step="1" value="25" inputmode="numeric">
+                  <span class="campo__dica">1 a 100</span>
+                </div>
+
+                <div class="campo">
+                  <div class="campo__topo">
+                    <label for="cfgVelocidade">Velocidade</label>
+                    <output id="cfgVelocidadeValor" for="cfgVelocidade">5</output>
+                  </div>
+                  <input type="range" id="cfgVelocidade" name="velocidade" min="1" max="10" step="1" value="5">
+                  <span class="campo__dica">ritmo do modo automático</span>
+                </div>
+
+                <div class="campo">
+                  <label for="cfgSemente">Semente</label>
+                  <input type="number" id="cfgSemente" name="semente" step="1" value="67" inputmode="numeric">
+                  <span class="campo__dica">mesma semente, mesmo caminho</span>
+                </div>
+              </fieldset>
+            </details>
+          </div>
+        </div>
+
+        <div class="experiencia">
+          <div class="palco cartao">
+            <div class="palco__topo">
+              <div>
+                <p class="sobretitulo sobretitulo--escuro">A mesa</p>
+                <h3 class="palco__titulo">Oito assentos, uma volta completa</h3>
+              </div>
+              <p id="legendaMesa" class="legenda-mesa">
+                <span><span class="ponto ponto--positivo" aria-hidden="true"></span>positiva</span>
+                <span><span class="ponto ponto--negativo" aria-hidden="true"></span>negativa</span>
+                <span><span class="ponto ponto--neutro" aria-hidden="true"></span>neutra</span>
+                <span><span class="ponto ponto--traco" aria-hidden="true"></span>traço = intensidade</span>
+              </p>
+            </div>
+
+            <div class="palco__canvas">
+              <canvas id="canvasMesa" role="img" aria-label="Mesa redonda com oito assentos e os valores de afinidade entre vizinhos. A ordem exibida muda conforme a etapa da simulação.">
+                Seu navegador não suporta canvas. A ordem dos convidados também aparece na lista da população.
+              </canvas>
+            </div>
+
+            <div id="melhorCartao" class="melhor-cartao">
+              <div class="melhor-cartao__texto">
+                <p class="melhor-cartao__rotulo">Melhor arranjo até agora</p>
+                <div id="melhorOrdem" class="melhor-cartao__ordem"></div>
+              </div>
+              <div class="melhor-cartao__fitness">
+                <span class="melhor-cartao__fit-rotulo">fitness</span>
+                <strong id="melhorFitness">—</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="narrativa">
+            <article class="painel cartao" aria-labelledby="etapaTitulo">
+              <p class="etapa-numero" id="etapaNumero">1</p>
+              <h3 id="etapaTitulo">Cromossomo: a mesa em sequência</h3>
+              <p id="etapaDescricao" class="painel__descricao">
+                Um cromossomo é a ordem dos oito convidados nos assentos. Aqui a
+                mesa mostra uma ordem natural de leitura; na próxima etapa, a
+                população traz as primeiras permutações aleatórias.
+              </p>
+              <div id="detalhesEtapa" class="painel__detalhes"></div>
+              <p id="avisoEtapa" class="aviso" aria-live="polite"></p>
+            </article>
+
+            <section class="populacao cartao" aria-labelledby="tituloPopulacao">
+              <header class="populacao__topo">
+                <div>
+                  <p class="sobretitulo sobretitulo--escuro">Concorrentes</p>
+                  <h3 id="tituloPopulacao">População atual</h3>
+                </div>
+                <p id="populacaoContador" class="populacao__contador">0 de 10</p>
+              </header>
+              <div id="listaPopulacao" class="populacao__lista"></div>
+            </section>
+          </div>
+        </div>
+
+        <section class="convergencia cartao" aria-labelledby="tituloConvergencia">
+          <header class="convergencia__topo">
+            <div>
+              <p class="sobretitulo sobretitulo--escuro">Convergência</p>
+              <h3 id="tituloConvergencia">Como o fitness evolui</h3>
+            </div>
+            <p class="convergencia__nota">melhor indivíduo × média da população</p>
+          </header>
+
+          <div class="convergencia__corpo">
+            <div class="convergencia__grafico">
+              <canvas id="canvasConvergencia" role="img" aria-label="Gráfico de convergência com o melhor fitness e a média da população a cada geração. A linha dourada marca o ótimo 33.">
+                Seu navegador não suporta canvas. Os valores também aparecem nos cartões ao lado.
+              </canvas>
+            </div>
+
+            <div class="convergencia__stats">
+              <div class="metrica">
+                <span class="metrica__valor" id="statGeracao">—</span>
+                <span class="metrica__rotulo">Geração</span>
+              </div>
+              <div class="metrica">
+                <span class="metrica__valor" id="statMelhor">—</span>
+                <span class="metrica__rotulo">Melhor</span>
+              </div>
+              <div class="metrica">
+                <span class="metrica__valor" id="statMedia">—</span>
+                <span class="metrica__rotulo">Média</span>
+              </div>
+              <div class="metrica">
+                <span class="metrica__valor" id="statOtimo">33</span>
+                <span class="metrica__rotulo">Ótimo</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section class="secao secao--documentacao" id="documentacao" aria-labelledby="tituloDocumentacao">
+      <div class="limitador">
+        <header class="secao__cabecalho">
+          <p class="sobretitulo">Entenda o algoritmo</p>
+          <h2 id="tituloDocumentacao">Da mesa ao código, sem caixa-preta</h2>
+          <p class="secao__intro">
+            Oito cartões acompanham as oito etapas do trabalho. Cada um explica a
+            ideia, mostra o operador e deixa um exemplo preenchido pela própria
+            simulação.
+          </p>
+        </header>
+
+        <div class="doc-grade">
+          <article class="doc-cartao">
+            <p class="doc-cartao__indice">01</p>
+            <h3>Cromossomo: quem senta onde</h3>
+            <p>
+              Um cromossomo é uma <strong>permutação</strong> dos oito convidados.
+              Cada posição do vetor é um assento; cada número é o id de um
+              convidado. O arranjo <code>[0, 1, 2, 3, 4, 5, 6, 7]</code> é apenas
+              uma ordem de leitura — qualquer permutação é uma mesa válida.
+            </p>
+            <p>
+              Como a mesa não tem cabeceira, a vizinhança é circular: o último
+              assento senta ao lado do primeiro. Por isso a ordem
+              <code>[0, 1, …, 7]</code> e sua rotação
+              <code>[1, 2, …, 7, 0]</code> descrevem exatamente a mesma mesa.
+            </p>
+            <div class="exemplo-doc">
+              <p class="exemplo-doc__rotulo">Exemplo na simulação</p>
+              <div id="exCromossomo"></div>
+            </div>
+          </article>
+
+          <article class="doc-cartao">
+            <p class="doc-cartao__indice">02</p>
+            <h3>População inicial: diversidade para evoluir</h3>
+            <p>
+              A população inicial é um conjunto de <strong>10 permutações
+              distintas</strong>, sorteadas com uma semente fixa. Cada indivíduo
+              recebe um fitness logo depois de nascer. A diversidade importa:
+              começar com cópias reduziria o material genético disponível para
+              seleção e cruzamento.
+            </p>
+            <p>
+              A semente <strong>67</strong> torna o experimento reproduzível.
+              Com a mesma configuração, o caminho e o resultado se repetem — o que
+              é ótimo para estudar o algoritmo.
+            </p>
+            <div class="exemplo-doc">
+              <p class="exemplo-doc__rotulo">Exemplo na simulação</p>
+              <div id="exPopulacao"></div>
+            </div>
+          </article>
+
+          <article class="doc-cartao doc-cartao--largo">
+            <p class="doc-cartao__indice">03</p>
+            <h3>Fitness: a nota de uma mesa</h3>
+            <p>
+              Para cada assento <em>i</em>, medimos a afinidade entre o convidado
+              <code>c[i]</code> e o próximo, <code>c[(i + 1) mod n]</code>. Depois
+              somamos as oito arestas. O <code>mod n</code> fecha o círculo: a
+              aresta do último assento aponta de volta para o primeiro.
+            </p>
+
+            <div class="formula" role="math" aria-label="Fitness é a soma, de i igual a zero até n menos um, da afinidade entre o convidado i e o convidado i mais um módulo n.">
+              f(c) = <span class="formula__soma">Σ</span><span class="formula__limites"><sup>n−1</sup><sub>i=0</sub></span>
+              A[c<sub>i</sub>][c<sub>(i+1) mod n</sub>]
+            </div>
+
+            <p>
+              <strong>Quanto maior, melhor.</strong> A matriz tem valores de −5 a
+              +5, então o total pode ser negativo. O objetivo é maximizar a soma,
+              não normalizá-la: um arranjo com vizinhos agradáveis vale mais que
+              um arranjo apenas “aceitável”.
+            </p>
+
+            <table class="tabela tabela--compacta">
+              <caption>Soma circular da ordem ótima [Ana, Felipe, Carla, Henrique, Elisa, Bruno, Gabriela, Diego]</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Aresta (assento → próximo)</th>
+                  <th scope="col">Afinidade</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>Ana → Felipe</td><td>+5</td></tr>
+                <tr><td>Felipe → Carla</td><td>+4</td></tr>
+                <tr><td>Carla → Henrique</td><td>+3</td></tr>
+                <tr><td>Henrique → Elisa</td><td>+5</td></tr>
+                <tr><td>Elisa → Bruno</td><td>+4</td></tr>
+                <tr><td>Bruno → Gabriela</td><td>+5</td></tr>
+                <tr><td>Gabriela → Diego</td><td>+3</td></tr>
+                <tr><td>Diego → Ana</td><td>+4</td></tr>
+                <tr class="tabela__total"><th scope="row">Total</th><td>33</td></tr>
+              </tbody>
+            </table>
+
+            <div class="exemplo-doc">
+              <p class="exemplo-doc__rotulo">Exemplo na simulação</p>
+              <div id="exFitness"></div>
+            </div>
+          </article>
+
+          <article class="doc-cartao">
+            <p class="doc-cartao__indice">04</p>
+            <h3>Seleção por torneio: quem ganha a chance</h3>
+            <p>
+              Cada pai é escolhido por um <strong>torneio de tamanho k = 3</strong>:
+              sorteamos três indivíduos distintos e o de maior fitness vence.
+              Repetimos até ter <strong>4 pais</strong> por geração, sem repetir
+              índices quando possível.
+            </p>
+            <p>
+              Por que torneio? Com fitness negativo, a roleta clássica exigiria
+              deslocar todos os valores para torná-los positivos. O torneio compara
+              apenas quem está na disputa e funciona em qualquer escala. k = 3 dá
+              pressão seletiva moderada sem eliminar cedo a diversidade.
+            </p>
+            <div class="exemplo-doc">
+              <p class="exemplo-doc__rotulo">Exemplo na simulação</p>
+              <div id="exSelecao"></div>
+            </div>
+          </article>
+
+          <article class="doc-cartao">
+            <p class="doc-cartao__indice">05</p>
+            <h3>Cruzamento OX: herdar a ordem</h3>
+            <p>
+              O <strong>Order Crossover</strong> preserva a ordem relativa dos
+              genes. Sorteamos dois cortes <code>i &lt; j</code>; o filho herda o
+              segmento <code>[i..j]</code> do pai 1. As posições restantes são
+              preenchidas com os genes do pai 2 na ordem em que aparecem a partir
+              de <code>j + 1</code>, dando a volta e pulando os já usados.
+            </p>
+            <p>
+              Cada casal gera dois filhos simétricos. Com 4 pais, formamos 2 casais
+              e até 4 filhos. As cores <span class="marca-p1">P1</span> e
+              <span class="marca-p2">P2</span> mostram de qual pai veio cada gene.
+            </p>
+            <div class="exemplo-doc">
+              <p class="exemplo-doc__rotulo">Exemplo na simulação</p>
+              <div id="exCruzamento"></div>
+            </div>
+          </article>
+
+          <article class="doc-cartao">
+            <p class="doc-cartao__indice">06</p>
+            <h3>Mutação por troca: um empurrão na diversidade</h3>
+            <p>
+              Depois do cruzamento, cada filho tem <strong>15% de chance</strong>
+              de sofrer mutação: dois assentos são sorteados e seus convidados
+              trocam de lugar. A troca mantém a permutação válida — nenhum nome
+              desaparece nem se repete.
+            </p>
+            <p>
+              Se nenhum filho sortear mutação, o simulador força a troca em um
+              deles. É uma garantia didática de que a geração seguinte não fique
+              totalmente presa às combinações dos pais.
+            </p>
+            <div class="exemplo-doc">
+              <p class="exemplo-doc__rotulo">Exemplo na simulação</p>
+              <div id="exMutacao"></div>
+            </div>
+          </article>
+
+          <article class="doc-cartao">
+            <p class="doc-cartao__indice">07</p>
+            <h3>Substituição: a próxima geração</h3>
+            <p>
+              A nova geração combina os <strong>2 melhores</strong> da geração
+              anterior (elitismo), os filhos e, se faltar espaço, os melhores
+              remanescentes ou imigrantes aleatórios. Duplicatas de cromossomo são
+              removidas antes de completar o quadro.
+            </p>
+            <p>
+              A população final tem sempre o tamanho configurado e é ordenada por
+              fitness decrescente. O elitismo é a rede de segurança: o melhor
+              indivíduo nunca é perdido por causa de um cruzamento ou de uma
+              mutação infeliz.
+            </p>
+            <div class="exemplo-doc">
+              <p class="exemplo-doc__rotulo">Exemplo na simulação</p>
+              <div id="exSubstituicao"></div>
+            </div>
+          </article>
+
+          <article class="doc-cartao doc-cartao--largo">
+            <p class="doc-cartao__indice">08</p>
+            <h3>Resultado final: a mesa que a evolução encontrou</h3>
+            <p>
+              O resultado é o melhor cromossomo de toda a execução, com fitness,
+              geração de origem e a mesa desenhada. Com a semente padrão, o AG
+              encontra <strong>33</strong>, o mesmo valor da força bruta — o ótimo
+              global deste problema.
+            </p>
+            <p>
+              Como a mesa é circular e não tem sentido privilegiado, a ordem
+              inversa vale o mesmo. O relatório também compara o melhor com o
+              ótimo e observa a média final, que indica a qualidade do conjunto,
+              não apenas de um indivíduo sortudo.
+            </p>
+            <div class="exemplo-doc">
+              <p class="exemplo-doc__rotulo">Exemplo na simulação</p>
+              <div id="exResultado"></div>
+            </div>
+          </article>
+
+          <article class="doc-cartao doc-cartao--largo">
+            <p class="doc-cartao__indice">Matriz</p>
+            <h3>A tabela de afinidades</h3>
+            <p>
+              Cada linha e cada coluna representam um convidado. A célula
+              <code>A[Ana][Felipe] = +5</code> diz que Ana e Felipe se dão muito
+              bem; <code>A[Carla][Gabriela] = −5</code> diz que essa vizinhança
+              deve ser evitada. A diagonal é zero porque ninguém senta ao lado de
+              si mesmo, e a matriz é simétrica: <code>A[a][b] = A[b][a]</code>.
+            </p>
+            <p>
+              <strong>Como ler:</strong> percorra uma linha para descobrir os
+              melhores vizinhos de um convidado; procure os +5 e +4. Valores
+              negativos são desconfortos que o fitness desconta. A tabela completa
+              aparece abaixo — no celular, deslize-a para o lado.
+            </p>
+            <div id="tabelaAfinidades" class="matriz-container"></div>
+          </article>
+
+          <article class="doc-cartao doc-cartao--sete">
+            <p class="doc-cartao__indice">Laço</p>
+            <h3>O algoritmo em pseudocódigo</h3>
+            <p>
+              Os números do laço são os padrões do trabalho: população 10,
+              25 gerações, torneio k = 3, 4 pais, OX de 2 cortes, mutação de 15%
+              por filho e elitismo 2.
+            </p>
+            <pre class="pseudocodigo"><code>população ← 10 permutações distintas de 0..7
+avalie população
+melhorGlobal ← melhor indivíduo
+
+<span class="pc-kw">para</span> geração = 2 <span class="pc-kw">até</span> 25:
+    pais ← []
+    <span class="pc-kw">enquanto</span> |pais| &lt; 4:
+        participantes ← 3 índices sorteados sem reposição
+        vencedor ← maior fitness (empate: sorteio)
+        <span class="pc-kw">se</span> vencedor ∉ pais:
+            pais.adiciona(vencedor)
+
+    filhos ← []
+    <span class="pc-kw">para cada</span> par (pais[0], pais[1]) e (pais[2], pais[3]):
+        cortes ← i &lt; j sorteados
+        filhos += OX(pai1, pai2, cortes)     <span class="pc-com"># 2 filhos por casal</span>
+
+    <span class="pc-kw">para cada</span> filho:
+        <span class="pc-kw">se</span> rng() &lt; 0,15:
+            filho ← mutação por troca
+    <span class="pc-kw">se</span> nenhum filho mutou:
+        mutação forçada em um filho sorteado
+
+    novaPopulação ← elite(2) ∪ filhos ∪ melhores remanescentes
+    avalie e ordene por fitness decrescente
+    atualize melhorGlobal
+
+<span class="pc-kw">mostre</span> melhorGlobal</code></pre>
+          </article>
+
+          <div class="doc-coluna">
+            <article class="doc-cartao">
+              <p class="doc-cartao__indice">Execução</p>
+              <h3>Como executar</h3>
+              <ol class="passos-execucao">
+                <li>
+                  <strong>Abra a pasta do projeto</strong> no explorador de
+                  arquivos.
+                </li>
+                <li>
+                  <strong>Dê dois cliques em <code>index.html</code></strong>. A
+                  página abre no navegador via <code>file://</code>, sem servidor.
+                </li>
+                <li>
+                  <strong>Explore</strong> com “Próxima etapa”, “Executar
+                  automático” ou clicando nos oito passos do topo.
+                </li>
+              </ol>
+              <p class="nota">
+                Não há instalação, <em>build</em>, conexão com a internet nem
+                dependências externas. Os scripts são clássicos justamente para
+                funcionar por duplo clique.
+              </p>
+            </article>
+  
+            <article class="doc-cartao">
+              <p class="doc-cartao__indice">Fontes</p>
+              <h3>Referências</h3>
+              <ol class="referencias">
+                <li>
+                  <a href="https://ravarmes.github.io/tpa/ag_caixeiroviajante_6cidades.html" target="_blank" rel="noopener noreferrer">
+                    Projeto de referência — AG do caixeiro-viajante em 6 cidades
+                  </a>.
+                  Estrutura de etapas, canvas e população que inspirou esta página.
+                </li>
+                <li>
+                  GOLDBERG, David E. <cite>Genetic Algorithms in Search,
+                  Optimization, and Machine Learning</cite>. Addison-Wesley, 1989.
+                </li>
+                <li>
+                  MITCHELL, Melanie. <cite>An Introduction to Genetic
+                  Algorithms</cite>. MIT Press, 1996.
+                </li>
+                <li>
+                  HOLLAND, John H. <cite>Adaptation in Natural and Artificial
+                  Systems</cite>. University of Michigan Press, 1975.
+                </li>
+              </ol>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="limitador rodape__grade">
+      <div class="rodape__bloco">
+        <p class="rodape__marca">AG · Mesa Redonda</p>
+        <p class="rodape__descricao">
+          Organização de convidados em uma mesa redonda com algoritmo genético.
+        </p>
+      </div>
+      <div class="rodape__bloco">
+        <p class="rodape__rotulo">Disciplina</p>
+        <p>TPA — Técnicas de Programação Avançadas</p>
+      </div>
+      <div class="rodape__bloco">
+        <p class="rodape__rotulo">Autores</p>
+        <p>André Mendonça Valane<br>Marcos Lopes Ribeiro</p>
+      </div>
+      <p class="rodape__ano">2026</p>
+    </div>
+  </footer>
+
+  <script src="js/dados.js"></script>
+  <script src="js/ag.js"></script>
+  <script src="js/visualizacao.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
